@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import regsiter from "../public/travel_register.jpg"
 
 function BookingHistory() {
   const [bookingData, setBookingData] = useState([]);
@@ -66,48 +67,90 @@ function BookingHistory() {
   }
 
   return (
-    <div className="max-w-2xl mx-auto p-6 bg-white shadow-md rounded-md mt-10">
-      <h2 className="text-2xl font-bold mb-6 text-center">Booking History</h2>
+    <>
+     <img src={regsiter} className="w-full h-screen object-cover opacity-60"/>
+   <div className="bg-slate-900 absolute inset-0 max-w-4xl mx-auto px-20 py-8 overflow-y-scroll">
+    {/* <div className="box-border h-auto w-full p-4 border-2"> */}
+  <h2 className="text-3xl font-bold text-center mb-8 text-white">Booking History</h2>
 
-      {bookingData.length === 0 ? (
-        <p className="text-center text-gray-500">No bookings found.</p>
-      ) : (
-        bookingData.map((booking, index) => (
-          <div key={index} className="border p-4 mb-4 rounded-md bg-gray-50 shadow-sm">
-            {editIndex === index ? (
-              <>
-                <input name="name" value={editData.name} onChange={handleChange} className="border p-1 w-full" />
-                <input name="email" value={editData.email} onChange={handleChange} className="border p-1 w-full" />
-                <input name="phone" value={editData.phone} onChange={handleChange} className="border p-1 w-full" />
-                <input name="fromDate" value={editData.fromDate} onChange={handleChange} className="border p-1 w-full" />
-                <input name="toDate" value={editData.toDate} onChange={handleChange} className="border p-1 w-full" />
-                <input name="people" value={editData.people} onChange={handleChange} className="border p-1 w-full" />
-                <input name="aadhar" value={editData.aadhar} onChange={handleChange} className="border p-1 w-full" />
-                <input name="amounts" value={editData.amounts} onChange={handleChange} className="border p-1 w-full" />
+  {bookingData.length === 0 ? (
+    <p className="text-center text-gray-900">No bookings found.</p>
+  ) : (
+    bookingData.map((booking, index) => (
+      <div
+        key={index}
+        className="bg-gray-100 shadow-md rounded-lg p-6 mb-6 border border-gray-200"
+      >
+        {editIndex === index ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {[
+              "name",
+              "email",
+              "phone",
+              "fromDate",
+              "toDate",
+              "people",
+              "aadhar",
+              "amounts",
+            ].map((field) => (
+              <input
+                key={field}
+                name={field}
+                value={editData[field]}
+                onChange={handleChange}
+                placeholder={field}
+                className="border border-gray-300 px-3 py-2 rounded focus:outline-none focus:ring focus:ring-blue-300"
+              />
+            ))}
 
-                <div className="flex gap-2 mt-2">
-                  <button onClick={() => handleSave(booking._id)} className="bg-green-500 px-3 py-1 text-white rounded">Save</button>
-                  <button onClick={handleCancel} className="bg-gray-500 px-3 py-1 text-white rounded">Cancel</button>
-                </div>
-              </>
-            ) : (
-              <>
-                <p><strong>Name:</strong> {booking.name}</p>
-                <p><strong>Email:</strong> {booking.email}</p>
-                <p><strong>Phone:</strong> {booking.phone}</p>
-                <p><strong>From:</strong> {booking.fromDate}</p>
-                <p><strong>To:</strong> {booking.toDate}</p>
-                <p><strong>People:</strong> {booking.people}</p>
-                <p><strong>Aadhar:</strong> {booking.aadhar}</p>
-                <p><strong>Amount:</strong> ₹{booking.amounts}</p>
-                <button onClick={() => handleEdit(index)} className="mt-2 bg-blue-600 text-white px-3 py-1 rounded">Edit</button>
-                <button onClick={() => handleDelete(booking._id)} className="mt-2 bg-blue-600 text-white px-3 py-1 rounded">Delete</button>
-              </>
-            )}
+            <div className="col-span-1 md:col-span-2 flex gap-4 mt-2">
+              <button
+                onClick={() => handleSave(booking._id)}
+                className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded"
+              >
+                Save
+              </button>
+              <button
+                onClick={handleCancel}
+                className="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded"
+              >
+                Cancel
+              </button>
+            </div>
           </div>
-        ))
-      )}
-    </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-y-2 text-gray-800">
+            <p><strong>Name:</strong> {booking.name}</p>
+            <p><strong>Email:</strong> {booking.email}</p>
+            <p><strong>Phone:</strong> {booking.phone}</p>
+            <p><strong>From:</strong> {booking.fromDate}</p>
+            <p><strong>To:</strong> {booking.toDate}</p>
+            <p><strong>People:</strong> {booking.people}</p>
+            <p><strong>Aadhar:</strong> {booking.aadhar}</p>
+            <p><strong>Amount:</strong> ₹{booking.amounts}</p>
+
+            <div className="col-span-1 md:col-span-2 flex gap-4 mt-3">
+              <button
+                onClick={() => handleEdit(index)}
+                className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded"
+              >
+                Edit
+              </button>
+              <button
+                onClick={() => handleDelete(booking._id)}
+                className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    ))
+  )}
+</div>
+{/* </div> */}
+    </>
   );
 }
 

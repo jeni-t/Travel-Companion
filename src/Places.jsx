@@ -81,7 +81,7 @@ return (
           </div>
           <div className="grid grid-cols-2 gap-2">
           <button className="relative bg-blue-900 h-10 w-40 my-10" onClick={()=>navigate(place.route)}>View Details</button>
-          <button className="relative bg-blue-900 h-10 w-40 my-10">Show expencess</button>
+          <button className="relative bg-blue-900 h-10 w-40 my-10">View Hotel</button>
           </div>
           </div>
         ))}

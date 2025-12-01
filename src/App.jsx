@@ -25,6 +25,7 @@ import FlightSearch from './FlightSearch'
 import FlightSeats from './FlightSeats'
 import FlightPayment from './FlightPayment'
 import FlightBookingHistory from './FlightBookingHistory'
+import Contact from "./Contact";
 
 
 function App() {
@@ -58,6 +59,7 @@ function App() {
     </Elements>
     }/>
     <Route path="/flightbookinghistory" element = {<FlightBookingHistory/>}/>
+    <Route path="/contact" element ={<Contact/>}/>
      </Routes>
     </Router>
   )

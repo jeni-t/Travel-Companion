@@ -17,8 +17,8 @@ function Home() {
           <li className="hover:text-yellow-400 cursor-pointer">HOME</li>
           <li className="hover:text-yellow-400 cursor-pointer"><Link to="/place">PLACES</Link></li>
           <li className="hover:text-yellow-400 cursor-pointer">PACKAGES</li>
-          <li className="hover:text-yellow-400 cursor-pointer">FLIGHT BOOKING</li>
-          <li className="hover:text-yellow-400 cursor-pointer">HOTELS</li>  
+          <li className="hover:text-yellow-400 cursor-pointer"><Link to="/flightsearch">FLIGHT BOOKING</Link></li>
+          <li className="hover:text-yellow-400 cursor-pointer"><Link to="/hotel">HOTELS</Link></li>  
 
           {/* <li
             className="relative group"
@@ -48,7 +48,7 @@ function Home() {
             )}
           </li> */}
 
-          <li className="hover:text-yellow-400 cursor-pointer">CONTACT</li>
+          <li className="hover:text-yellow-400 cursor-pointer"><Link to="/contact">CONTACT</Link></li>
         </ul>
       </nav>
 
