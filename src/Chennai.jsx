@@ -3,7 +3,7 @@ import { useEffect, useState } from "react"
 function Chennai (){
 const [places,setPlace] = useState([])
 useEffect(()=>{
-    fetch("https://api.geoapify.com/v2/places?categories=tourism&filter=circle:78.08599,9.91879,10000&limit=6&apiKey=5d3cde60df364cdaa8d29b2e93d2e32b")
+    fetch("https://api.geoapify.com/v2/places?categories=tourism&filter=circle:80.2707,13.0827,10000&limit=6&apiKey=5d3cde60df364cdaa8d29b2e93d2e32b")
     .then((res)=>res.json())
     .then((data)=>{
         const fetch_data = data.features.map((item,index)=>({

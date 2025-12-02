@@ -3,12 +3,16 @@ import { useEffect,useState } from "react"
 function Kanyakumari (){
 const [places,setPlace] = useState([])
     useEffect(()=>{
-        fetch("https://api.geoapify.com/v2/places?categories=tourism&filter=circle:78.08599,9.91879,10000&limit=6&apiKey=5d3cde60df364cdaa8d29b2e93d2e32b")
+        fetch("https://api.geoapify.com/v2/places?categories=tourism&filter=circle:77.5385,8.0883,10000&limit=6&apiKey=5d3cde60df364cdaa8d29b2e93d2e32b")
         .then((res)=>res.json())
         .then((data)=>{
             const fetch_data=data.features.map((item,index)=>({
                 title:item.properties.name,
-                country:item.properties.address_line2
+                country:item.properties.address_line2,
+                   image:
+            item.properties.datasource?.raw?.photo?.thumbnail ||
+            item.properties.datasource?.raw?.photo?.image ||
+            "https://via.placeholder.com/300x200?text=No+Image",
             }))
         setPlace(fetch_data)
         })
@@ -25,6 +29,11 @@ const [places,setPlace] = useState([])
 <div key={index}
                 className="relative h-64 rounded-lg overflow-hidden shadow-lg group">
                     <div className="absolute inset-0 bg-black bg-opacity-30 flex flex-col justify-end p-4 text-white">
+              <img
+                className="w-full h-56 object-cover"
+                src={place.image}
+                alt={place.title}
+              />
               <h3 className="text-xl font-bold">{place.title}</h3>
               <p className="text-sm">{place.country}</p>
             </div>

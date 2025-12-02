@@ -1,43 +1,43 @@
 import { useEffect,useState } from "react";
 import { useNavigate } from "react-router-dom";
-
+//import HotelPage from "/HotelPage"
 function Places(){
   const navigate = useNavigate();
 const cities = [
     {
       title: "Madurai",
       country: "Tamil Nadu, India",
-      image: "https://source.unsplash.com/400x300/?madurai",
+      image: "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/11/71/bf/0e/madurai-meenakshi-temple.jpg?w=1000&h=1000&s=1",
       route: "/madurai"
     },
     {
       title: "Chennai",
       country: "Tamil Nadu, India",
-      image: "https://source.unsplash.com/400x300/?chennai",
+      image: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/32/Chennai_Central.jpg/330px-Chennai_Central.jpg",
       route: "/chennai"
     },
     {
       title: "Bengaluru",
       country: "Karnataka, India",
-      image: "https://source.unsplash.com/400x300/?bengaluru",
+      image: "https://s7ap1.scene7.com/is/image/incredibleindia/vidhana-soudha-bangalore-karnataka-hero?qlt=82&ts=1742199603184",
       route: "/bengaluru"
     },
     {
       title: "Coimbatore",
       country: "Tamil Nadu, India",
-      image: "https://source.unsplash.com/400x300/?coimbatore",
+      image: "https://s3.india.com/wp-content/uploads/2025/07/Coimbatore-seasonal-guide.jpg?impolicy=Medium_Widthonly&w=350&h=263",
       route: "/coimbatore"
     },
     {
       title: "Thanjavur",
       country: "Tamil Nadu, India",
-      image: "https://source.unsplash.com/400x300/?thanjavur",
+      image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQLCRWV_UdYFPPw4u4c65RGQf4OMOma0oW6sg&s",
       route: "/thanjavur"
     },
     {
       title: "Kanyakumari",
       country: "Tamil Nadu, India",
-      image: "https://source.unsplash.com/400x300/?kanyakumari",
+      image: "https://travelcrafters.com.au/wp-content/uploads/2025/01/glass-bridge.jpg.webp",
       route: "/kanyakumari"
     }
   ];
@@ -56,7 +56,7 @@ const cities = [
 // },[])
 
 return (
-    <div className="bg-white text-center py-16 px-6">
+    <div className="text-center py-16 px-6">
       <h2 className="text-4xl font-bold text-gray-800 mb-4">Popular Destinations</h2>
       <p className="text-gray-500 mb-12">
         We all live in an age that belongs to the young at heart. Life that is becoming extremely fast, day.
@@ -74,14 +74,25 @@ return (
               alt={place.title}
               className="w-full h-full object-cover transform group-hover:scale-105 transition duration-300"
             /> */}
-            <div className="absolute inset-0 bg-black bg-opacity-30 flex flex-col justify-end p-4 text-white">
-              <h3 className="text-xl font-bold">{place.title}</h3>
-              <p className="text-sm">{place.country}</p>
+            <div className="absolute inset-0 bg-opacity-30 flex flex-col justify-end p-4 text-white">
+                <img
+                className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                src={place.image}
+                alt={place.title}
+              />
+              <h3 className="absolute inset-0 text-black text-xl font-bold">{place.title}</h3>
+              <p className="absolute inset-0 text-black mt-56 font-bold text-sm">{place.country}</p>
             </div>
           </div>
           <div className="grid grid-cols-2 gap-2">
           <button className="relative bg-blue-900 h-10 w-40 my-10" onClick={()=>navigate(place.route)}>View Details</button>
-          <button className="relative bg-blue-900 h-10 w-40 my-10">View Hotel</button>
+         <button
+  className="relative bg-blue-900 h-10 w-40 my-10"
+  onClick={() => navigate(`/hotels/${place.title.toLowerCase()}`)}
+>
+  View Hotel
+</button>
+
           </div>
           </div>
         ))}

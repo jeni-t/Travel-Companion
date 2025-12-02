@@ -26,7 +26,7 @@ import FlightSeats from './FlightSeats'
 import FlightPayment from './FlightPayment'
 import FlightBookingHistory from './FlightBookingHistory'
 import Contact from "./Contact";
-
+import HotelPage from "./HotelPage"
 
 function App() {
   const [count, setCount] = useState(0)
@@ -44,7 +44,7 @@ function App() {
  <Route path="/coimbatore" element={<Coimbatore />} />
   <Route path="/thanjavur" element={<Thanjavur />} />
  <Route path="/kanyakumari" element={<Kanyakumari />} /> 
- <Route path="/hotel" element={<Hotel/>}/>
+ <Route path="/hotels/:city" element={<Hotel/>}/>
  <Route path="/booknow" element={
  <Elements stripe={stripePromise}>
       <BookNow amount={50000} /> {/* ₹500 */}
@@ -60,6 +60,8 @@ function App() {
     }/>
     <Route path="/flightbookinghistory" element = {<FlightBookingHistory/>}/>
     <Route path="/contact" element ={<Contact/>}/>
+    {/* <Route path="/hotels/:city" element={<HotelPage />} /> */}
+
      </Routes>
     </Router>
   )

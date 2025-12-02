@@ -19,10 +19,10 @@ useEffect(()=>{
 
 return (
   <>
-   <div className="grid grid-cols-2 gap-36 my-2">
+   {/* <div className="grid grid-cols-2 gap-36 my-2">
   <button className="bg-blue-900 w-30 py-4 mx-28">Book Now</button>
-  <button onClick={()=>navigate("/hotel")} className="bg-blue-900 w-30 py-4 mx-96">Show Hotels</button>
-</div>
+  <button onClick={()=>navigate("/hotels")} className="bg-blue-900 w-30 py-4 mx-96">Show Hotels</button>
+</div> */}
     <div className="bg-white text-center py-16 px-6">
       <h2 className="text-4xl font-bold text-gray-800 mb-4">Popular Destinations</h2>
       <p className="text-gray-500 mb-12">
