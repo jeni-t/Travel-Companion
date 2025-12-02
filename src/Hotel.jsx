@@ -2,14 +2,17 @@ import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 
 export default function Hotel() {
-  const { city } = useParams(); // 🔥 madurai / chennai / thanjavur
+  const { city } = useParams(); // URL param (optional)
   const [hotels, setHotels] = useState([]);
-  const [searchCity, setSearchCity] = useState(city); // input box value
+  const [searchCity, setSearchCity] = useState(city || "Madurai"); // default
   const [loading, setLoading] = useState(false);
+
   const navigate = useNavigate();
 
   // Fetch hotels API
   const fetchHotels = async () => {
+    if (!searchCity) return;
+
     setLoading(true);
     try {
       const response = await fetch(
@@ -35,17 +38,27 @@ export default function Hotel() {
           location: item.result_object.location_string,
         }));
 
-      setHotels(hotelData);
+      setHotels(hotelData || []);
     } catch (error) {
       console.error("Error fetching hotels:", error);
     }
     setLoading(false);
   };
 
+  // When URL param changes
   useEffect(() => {
-     setSearchCity(city); // URL la irukra city input box la show aagum
-    fetchHotels();
+    if (city) {
+      setSearchCity(city);
+      fetchHotels();
+    }
   }, [city]);
+
+  // Load default hotels when opening /hotel
+  useEffect(() => {
+    if (!city) {
+      fetchHotels();
+    }
+  }, []);
 
   return (
     <div className="p-4">
@@ -56,8 +69,8 @@ export default function Hotel() {
           type="text"
           placeholder="Search city (ex: Madurai, Chennai...)"
           className="border p-3 rounded-lg w-full text-gray-700 shadow"
-          value={city}
-          onChange={(e) => setCity(e.target.value)}
+          value={searchCity}
+          onChange={(e) => setSearchCity(e.target.value)}
         />
         <button
           onClick={fetchHotels}
@@ -67,7 +80,7 @@ export default function Hotel() {
         </button>
       </div>
 
-      {/* ⏳ LOADING SPINNER */}
+      {/* Loading */}
       {loading && (
         <div className="flex justify-center mt-10">
           <div className="w-10 h-10 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
@@ -75,7 +88,7 @@ export default function Hotel() {
       )}
 
       {/* HOTEL CARDS */}
-      {!loading && (
+      {!loading && hotels.length > 0 && (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
           {hotels.map((hotel, index) => (
             <div
@@ -116,7 +129,7 @@ export default function Hotel() {
       {/* If no hotels */}
       {!loading && hotels.length === 0 && (
         <p className="text-center text-gray-500 mt-10">
-          No hotels found for "{city}"
+          No hotels found for "{searchCity}"
         </p>
       )}
     </div>

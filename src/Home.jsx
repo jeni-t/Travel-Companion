@@ -16,7 +16,6 @@ function Home() {
         <ul className="flex space-x-6 font-medium">
           <li className="hover:text-yellow-400 cursor-pointer">HOME</li>
           <li className="hover:text-yellow-400 cursor-pointer"><Link to="/place">PLACES</Link></li>
-          <li className="hover:text-yellow-400 cursor-pointer">PACKAGES</li>
           <li className="hover:text-yellow-400 cursor-pointer"><Link to="/flightsearch">FLIGHT BOOKING</Link></li>
           <li className="hover:text-yellow-400 cursor-pointer"><Link to="/hotel">HOTELS</Link></li>  
 

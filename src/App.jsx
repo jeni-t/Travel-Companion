@@ -44,6 +44,7 @@ function App() {
  <Route path="/coimbatore" element={<Coimbatore />} />
   <Route path="/thanjavur" element={<Thanjavur />} />
  <Route path="/kanyakumari" element={<Kanyakumari />} /> 
+ <Route path="/hotel" element={<Hotel/>}/>
  <Route path="/hotels/:city" element={<Hotel/>}/>
  <Route path="/booknow" element={
  <Elements stripe={stripePromise}>
