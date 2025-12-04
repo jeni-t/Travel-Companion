@@ -21,9 +21,9 @@ import Kanyakumari from "./Kanyakumari";
 import Hotel from "./Hotel";
 import BookNow from "./BookNow";
 import BookingHistory from './BookingHistory'
-import FlightSearch from './FlightSearch'
+// import FlightSearch from './FlightSearch'
 import FlightSeats from './FlightSeats'
-import FlightPayment from './FlightPayment'
+//import FlightPayment from './FlightPayment'
 import FlightBookingHistory from './FlightBookingHistory'
 import Contact from "./Contact";
 import HotelPage from "./HotelPage"
@@ -52,13 +52,15 @@ function App() {
     </Elements>
     }/>
     <Route path="/booking_history" element = {<BookingHistory/>}/>
-    <Route path="/flightsearch" element = {<FlightSearch/>}/>
-    <Route path="/flightseats" element = {<FlightSeats/>}/>
-    <Route path="/flightpayment" element={
+    {/* <Route path="/flightsearch" element = {<FlightSearch/>}/> */}
+    <Route path="/flightseats" element = {<Elements stripe={stripePromise}>
+      <FlightSeats />
+    </Elements>}/>
+    {/* <Route path="/flightpayment" element={
  <Elements stripe={stripePromise}>
-      <FlightPayment amount={50000} /> {/* ₹500 */}
+      <FlightPayment amount={50000} /> 
     </Elements>
-    }/>
+    }/> */}
     <Route path="/flightbookinghistory" element = {<FlightBookingHistory/>}/>
     <Route path="/contact" element ={<Contact/>}/>
     {/* <Route path="/hotels/:city" element={<HotelPage />} /> */}

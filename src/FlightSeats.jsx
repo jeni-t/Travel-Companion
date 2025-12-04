@@ -1,446 +1,277 @@
-// import React, { useState } from "react";
-// import axios from "axios";
-
-// const FlightSeats = () => {
-//   const [flightNumber, setFlightNumber] = useState("");
-//   const [departureDate, setDepartureDate] = useState("");
-//   const [cabinClass, setCabinClass] = useState("ECONOMY");
-//   const [seatMap, setSeatMap] = useState(null);
-//   const [selectedSeat, setSelectedSeat] = useState(null);
-//   const [message, setMessage] = useState("");
-
-//   const fetchSeats = async () => {
-//     setSeatMap(null);
-//     setMessage("");
-
-//     try {
-//       const res = await axios.post("http://localhost:5000/api/seats", {
-//         flightNumber,
-//         departureDate,
-//         cabinClass,
-//       });
-
-//       setSeatMap(res.data);
-//     } catch (err) {
-//       console.error("Seat fetch error:", err.message);
-//       setMessage("❌ Failed to load seats");
-//     }
-//   };
-
-//   const handleSeatSelect = (seat) => {
-//     if (!seat.available) return;
-//     setSelectedSeat(seat.seatNumber);
-//     setMessage(`✅ Seat ${seat.seatNumber} selected. Booking confirmed.`);
-//   };
-
-//   return (
-//     <div style={{ padding: "30px", fontFamily: "Arial" }}>
-//       <h2>🎫 Flight Seat Booking</h2>
-
-//       <div style={{ marginBottom: "20px" }}>
-//         <input
-//           type="text"
-//           placeholder="Flight Number (e.g. AI101)"
-//           value={flightNumber}
-//           onChange={(e) => setFlightNumber(e.target.value)}
-//           style={{ marginRight: "10px", padding: "8px" }}
-//         />
-
-//         <input
-//           type="date"
-//           value={departureDate}
-//           onChange={(e) => setDepartureDate(e.target.value)}
-//           style={{ marginRight: "10px", padding: "8px" }}
-//         />
-
-//         <select
-//           value={cabinClass}
-//           onChange={(e) => setCabinClass(e.target.value)}
-//           style={{ marginRight: "10px", padding: "8px" }}
-//         >
-//           <option value="ECONOMY">Economy</option>
-//           <option value="BUSINESS">Business</option>
-//         </select>
-
-//         <button onClick={fetchSeats} style={{ padding: "10px 20px" }}>
-//           View Seats
-//         </button>
-//       </div>
-
-//       {seatMap && (
-//         <div>
-//           <h3>🛫 Flight {seatMap.flightNumber} - {seatMap.cabinClass}</h3>
-//           <p>Departure Date: {seatMap.departureDate}</p>
-
-//           <div
-//             style={{
-//               display: "flex",
-//               flexWrap: "wrap",
-//               gap: "10px",
-//               marginTop: "20px",
-//             }}
-//           >
-//             {seatMap.seats.map((seat) => (
-//               <button
-//                 key={seat.seatNumber}
-//                 onClick={() => handleSeatSelect(seat)}
-//                 disabled={!seat.available}
-//                 style={{
-//                   padding: "10px",
-//                   minWidth: "60px",
-//                   backgroundColor: !seat.available
-//                     ? "#ccc"
-//                     : selectedSeat === seat.seatNumber
-//                     ? "#2e86de"
-//                     : "#2ecc71",
-//                   color: "#fff",
-//                   border: "none",
-//                   borderRadius: "6px",
-//                   cursor: seat.available ? "pointer" : "not-allowed",
-//                 }}
-//               >
-//                 {seat.seatNumber}
-//               </button>
-//             ))}
-//           </div>
-//         </div>
-//       )}
-
-//       {message && (
-//         <div style={{ marginTop: "20px", fontWeight: "bold" }}>{message}</div>
-//       )}
-//     </div>
-//   );
-// };
-
-// export default FlightSeats;
-
-
-import React, { useEffect,useState } from "react";
+import React, { useState } from "react";
 import axios from "axios";
-import { useNavigate } from "react-router-dom";
 import { CardElement, useStripe, useElements } from "@stripe/react-stripe-js";
+import { useNavigate } from "react-router-dom";
 
-const FlightSeats = ({amount}) => {
-const navigate = useNavigate();
-const stripe = useStripe();
+export default function FlightSeats() {
+  const stripe = useStripe();
   const elements = useElements();
-   const [clientSecret, setClientSecret] = useState("");
-  const [formData, setFormData] = useState({
+  const navigate = useNavigate();
+
+  const [form, setForm] = useState({
     from: "",
     to: "",
     date: "",
     travelClass: "ECONOMY",
     adults: 1,
-     name: "",
+    name: "",
     email: "",
     phone: "",
     paymentMethod: "",
   });
- //const [form, setForm] = useState()
 
-const [flights, setFlights] = useState([]);
+  const [flights, setFlights] = useState([]);
   const [seatMap, setSeatMap] = useState(null);
-  const [selectedSeat, setSelectedSeat] = useState(null);
+  const [selectedSeat, setSelectedSeat] = useState("");
+  const [selectedFlight, setSelectedFlight] = useState(null);
+  const [clientSecret, setClientSecret] = useState(null);
   const [message, setMessage] = useState("");
 
-   useEffect(() => {
-    if (formData.paymentMethod === "Credit Card" || formData.paymentMethod === "Debit Card") {
-      fetch("http://localhost:5000/api/payments/create-payment-intent", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ amount }),
-      })
-        .then((res) => res.json())
-        .then((data) => setClientSecret(data.clientSecret))
-        .catch((err) => {
-          console.error("Payment intent error:", err);
-          alert("Failed to initiate payment.");
-        });
-    }
-  }, [amount, formData.paymentMethod]);
+  const handleChange = (e) =>
+    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
 
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
-
-  // const handleChange = (e) => {
-  //   const { name, value } = e.target;
-  //   setFormData((prev) => ({ ...prev, [name]: value }));
-  // };
-
-  const getIataCode = async (city) => {
+  /* ------------------- GET IATA CODE ------------------- */
+  const getIata = async (city) => {
     const res = await axios.get(`http://localhost:5000/api/iata?city=${city}`);
     return res.data.iataCode;
   };
 
-    const searchFlights = async () => {
+  /* ------------------- SEARCH FLIGHTS ------------------- */
+  const searchFlights = async (e) => {
+    e.preventDefault();
+
     try {
-      const originCode = await getIataCode(formData.from);
-      const destCode = await getIataCode(formData.to);
+      const origin = await getIata(form.from);
+      const dest = await getIata(form.to);
 
       const res = await axios.get("http://localhost:5000/api/flights", {
         params: {
-          origin: originCode,
-          destination: destCode,
-          date: formData.date,
-          adults: formData.adults,
-          travelClass: formData.travelClass,
+          origin,
+          destination: dest,
+          date: form.date,
+          adults: form.adults,
+          travelClass: form.travelClass,
         },
       });
 
       setFlights(res.data);
       setSeatMap(null);
-      setSelectedSeat(null);
-      setMessage("");
+      setSelectedFlight(null);
     } catch (err) {
-      console.error("❌ Error fetching flights:", err.message);
-      setMessage("Failed to fetch flights.");
-    }
- // };
-
-  //const handleSubmit = async (e) => {
-    e.preventDefault();
-
-    if (
-      formData.paymentMethod === "Credit Card" ||
-      formData.paymentMethod === "Debit Card"
-    ) {
-      if (!stripe || !elements) return;
-
-      if (!clientSecret) {
-        alert("Payment not ready yet. Try again.");
-        return;
-      }
-
-      const card = elements.getElement(CardElement);
-      const result = await stripe.confirmCardPayment(clientSecret, {
-        payment_method: {
-          card,
-        },
-      });
-
-      if (result.error) {
-        alert(result.error.message);
-        return;
-      }
-
-      if (result.paymentIntent.status !== "succeeded") {
-        alert("Payment failed.");
-        return;
-      }
-
-      alert("Payment successful!");
-    }
-
-    try {
-      const response = await fetch("http://localhost:5000/api/flightbooking/book", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(formData),
-      });
-
-      const result = await response.json();
-      if (response.ok) {
-        alert("Booking submitted successfully!");
-        console.log("Booking saved:", result);
-      } else {
-        alert("Booking failed: " + result.error);
-      }
-    } catch (err) {
-      alert("Something went wrong!");
-      console.error(err);
+      console.log(err);
+      setMessage("❌ Failed to load flights");
     }
   };
 
-    const fetchSeats = async (flight) => {
-    const flightNumber =
-      flight.itineraries[0].segments[0].carrierCode +
-      flight.itineraries[0].segments[0].number;
-
+  /* ------------------- FETCH SEATS ------------------- */
+  const fetchSeats = async (flight) => {
     try {
+      setSelectedFlight(flight);
+
+      const segment = flight.itineraries[0].segments[0];
+      const flightNumber = segment.carrierCode + segment.number;
+
       const res = await axios.post("http://localhost:5000/api/seats", {
         flightNumber,
-        departureDate: formData.date,
-        cabinClass: formData.travelClass,
+        departureDate: form.date,
+        cabinClass: form.travelClass,
       });
 
       setSeatMap(res.data);
-      setSelectedSeat(null);
-      setMessage("");
-    } catch (err) {
-      console.error("❌ Seat fetch error:", err.message);
-      setMessage("❌ Failed to load seats");
+    } catch (e) {
+      console.log("Seat map error:", e);
     }
   };
 
   const handleSeatSelect = (seat) => {
     if (!seat.available) return;
     setSelectedSeat(seat.seatNumber);
-   // setMessage(`✅ Seat ${seat.seatNumber} selected. Booking confirmed.`);
-    setMessage(`✅ Booking confirmed.`);
   };
 
-  const handleBook = async () => {
-  const bookingDetails = {
-    userId: currentUser._id,
-    from: selectedFlight.from,
-    to: selectedFlight.to,
-    amount: selectedFlight.price,
-    date: selectedFlight.date,
-    seat: selectedFlight.seat,
-    time: selectedFlight.time,
-    flightNumber: selectedFlight.flightNumber,
-    passengerName: currentUser.name
+  /* ------------------- STRIPE PAYMENT ------------------- */
+  const createPaymentIntent = async (amount) => {
+    const res = await axios.post(
+      "http://localhost:5000/api/payments/create-payment-intent",
+      { amount }
+    );
+    setClientSecret(res.data.clientSecret);
+    return res.data.clientSecret;
   };
 
-  try {
-    await axios.post('/api/bookings/book', bookingDetails);
-    alert('Booking confirmed and saved to history!');
-  } catch (error) {
-    console.error('Error saving booking:', error);
-  }
-};
+  /* ------------------- BOOKING ------------------- */
+  const handleBooking = async () => {
+    if (!selectedFlight) return alert("Select a flight first!");
+    if (!selectedSeat) return alert("Select a seat first!");
 
+    const total = selectedFlight.price.total;
+    const secret = await createPaymentIntent(total);
 
-    return (
-      <>
-    <div className="max-w-2xl mx-auto p-6 bg-white shadow-md rounded-md mt-10">
-      <h2 className="text-2xl font-bold mb-6 text-center">Flight Booking Form</h2>
-      <form onSubmit={searchFlights} className="space-y-4">
-         <div style={{ padding: "20px" }}>
-      <h2>🔍 Search Flights</h2>
-      <input
-        name="from"
-        placeholder="From"
-        onChange={handleInputChange}
-        value={formData.from}
-      />
-      <input
-        name="to"
-        placeholder="To"
-        onChange={handleInputChange}
-        value={formData.to}
-      />
-      <input
-        name="date"
-        type="date"
-        onChange={handleInputChange}
-        value={formData.date}
-      />
-      <select name="travelClass" onChange={handleInputChange} value={formData.travelClass}>
-        <option value="ECONOMY">Economy</option>
-        <option value="BUSINESS">Business</option>
-      </select>
-      <input
-        name="adults"
-        type="number"
-        min={1}
-        onChange={handleInputChange}
-        value={formData.adults}
-      />
-      <button onClick={searchFlights}>Search</button>
+    const card = elements.getElement(CardElement);
+    if (!card) {
+      alert("CardElement not loaded");
+      return;
+    }
 
-      <ul>
-        {flights.map((flight, index) => (
-          <li key={index} style={{ marginBottom: "10px" }}>
-            ✈️ {flight.itineraries[0].segments[0].departure.iataCode} →{" "}
-            {flight.itineraries[0].segments[0].arrival.iataCode} <br />
-            📅 {flight.itineraries[0].segments[0].departure.at}
-             💰 <strong>
-        {flight.price?.total
-          ? `₹${parseFloat(flight.price.total)} INR`
-          : "Price not available"}
-      </strong> <br />
-            <button onClick={() => fetchSeats(flight)}>View Seats</button>
-          </li>
-        ))}
-      </ul>
+    const result = await stripe.confirmCardPayment(secret, {
+      payment_method: { card },
+    });
 
-      {seatMap?.seats && (
-        <div style={{ marginTop: "20px" }}>
-          <h3>🪑 Select a Seat</h3>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
-            {seatMap.seats.map((seat) => (
-              <button
-                key={seat.seatNumber}
-                onClick={() => handleSeatSelect(seat)}
-                disabled={!seat.available}
-                style={{
-                  padding: "10px",
-                  minWidth: "60px",
-                  backgroundColor: !seat.available
-                    ? "#ccc"
-                    : selectedSeat === seat.seatNumber
-                    ? "#2e86de"
-                    : "#2ecc71",
-                  color: "#fff",
-                  border: "none",
-                  borderRadius: "6px",
-                  cursor: seat.available ? "pointer" : "not-allowed",
-                }}
-              >
-                {seat.seatNumber}
-              </button>
+    if (result.error) {
+      alert(result.error.message);
+      return;
+    }
+
+    const segment = selectedFlight.itineraries[0].segments[0];
+
+    const bookingData = {
+      ...form,
+      amount: total,
+      seat: selectedSeat,
+      time: segment.departure.at,
+      from: form.from,
+      to: form.to,
+    };
+
+    await axios.post(
+      "http://localhost:5000/api/flightbooking/book",
+      bookingData
+    );
+
+    alert("Booking Successful! Email + SMS Sent.");
+    navigate("/flightbookinghistory");
+  };
+
+  /* ------------------------------------------------------------ */
+
+  return (
+    <div
+      className="min-h-screen w-full bg-cover bg-center relative"
+      style={{
+        backgroundImage:
+          "url('https://productimages.withfloats.com/serviceimages/tile/66e04db7fb564407d5b4b299Flight-Tickets-Rule')",
+      }}
+    >
+      {/* DARK OVERLAY */}
+      <div className="absolute inset-0 bg-black/30"></div>
+
+      {/* MAIN CONTENT */}
+      <div className="relative z-10 max-w-3xl mx-auto p-6 pt-12">
+        <div className="glass p-6 rounded-2xl shadow-xl text-white">
+
+          <h1 className="text-3xl font-bold text-center mb-4">
+            ✈ Real-Time Flight Search
+          </h1>
+
+          {/* SEARCH FORM */}
+          <form onSubmit={searchFlights} className="grid gap-4">
+            <div className="grid grid-cols-2 gap-3">
+              <input name="from" placeholder="From City" className="input" onChange={handleChange} />
+              <input name="to" placeholder="To City" className="input" onChange={handleChange} />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <input type="date" name="date" className="input" onChange={handleChange} />
+              <select name="travelClass" className="input" onChange={handleChange}>
+                <option value="ECONOMY">Economy</option>
+                <option value="BUSINESS">Business</option>
+              </select>
+            </div>
+
+            <input
+              type="number"
+              name="adults"
+              min="1"
+              className="input"
+              onChange={handleChange}
+              placeholder="Adults"
+            />
+
+            <button className="bg-blue-600 text-white py-2 rounded-lg shadow hover:bg-blue-700">
+              Search Flights
+            </button>
+          </form>
+
+          {message && <p className="mt-3 text-red-300">{message}</p>}
+
+          {/* FLIGHT RESULTS */}
+          <div className="mt-6 space-y-4">
+            {flights.map((f, i) => (
+              <div key={i} className="p-4 border rounded-lg bg-white/40 text-black">
+                <p className="font-semibold">
+                  {f.itineraries[0].segments[0].departure.iataCode} →{" "}
+                  {f.itineraries[0].segments[0].arrival.iataCode}
+                </p>
+                <p>🕒 {f.itineraries[0].segments[0].departure.at}</p>
+
+                <p className="text-xl font-bold text-green-700">
+                  ₹{parseFloat(f.price.total)}
+                </p>
+
+                <button
+                  onClick={() => fetchSeats(f)}
+                  className="mt-3 bg-purple-600 text-white px-4 py-2 rounded-lg"
+                >
+                  View Seats
+                </button>
+              </div>
             ))}
           </div>
+
+          {/* SEAT MAP */}
+          {seatMap && (
+            <div className="mt-6">
+              <h2 className="text-xl font-semibold mb-3">🪑 Select Seat</h2>
+
+              <div className="grid grid-cols-5 gap-3">
+                {seatMap.seats.map((s) => (
+                  <button
+                    key={s.seatNumber}
+                    disabled={!s.available}
+                    onClick={() => handleSeatSelect(s)}
+                    className={`py-2 rounded ${
+                      s.available
+                        ? selectedSeat === s.seatNumber
+                          ? "bg-blue-600 text-white"
+                          : "bg-green-500 text-white"
+                        : "bg-gray-400 cursor-not-allowed"
+                    }`}
+                  >
+                    {s.seatNumber}
+                  </button>
+                ))}
+              </div>
+
+              <div className="mt-6 p-4 bg-white/40 rounded-xl text-black">
+                <h3 className="text-lg font-bold mb-3">Passenger Details</h3>
+
+                <input name="name" className="input mb-2" placeholder="Full Name" onChange={handleChange} />
+                <input name="email" className="input mb-2" placeholder="Email" onChange={handleChange} />
+                <input name="phone" className="input mb-3" placeholder="Phone" onChange={handleChange} />
+
+                <select name="paymentMethod" className="input" onChange={handleChange}>
+                  <option value="">Select Payment Method</option>
+                  <option value="Credit Card">Credit Card</option>
+                  <option value="Debit Card">Debit Card</option>
+                </select>
+
+                {(form.paymentMethod === "Credit Card" ||
+                  form.paymentMethod === "Debit Card") && (
+                  <div className="border p-3 rounded mt-3 bg-white">
+                    <CardElement />
+                  </div>
+                )}
+
+                <button
+                  onClick={handleBooking}
+                  className="w-full bg-blue-700 mt-4 text-white py-2 rounded-lg"
+                >
+                  Confirm Booking
+                </button>
+              </div>
+            </div>
+          )}
         </div>
-      )}
-
-      {message && (
-        <div style={{ marginTop: "20px", fontWeight: "bold" }}>{message}
-        {/* <div>
-         <button className="bg-blue-500" onClick={() => navigate("/flightpayment")}>Book Now</button>
-         </div> */}
-
-                 <input type="text" name="name" placeholder="Full Name" className="w-full border p-2 rounded" required onChange={handleInputChange} />
-        <input type="email" name="email" placeholder="Email" className="w-full border p-2 rounded" required onChange={handleInputChange} />
-        <input type="tel" name="phone" placeholder="Mobile Number" className="w-full border p-2 rounded" required onChange={handleInputChange} />
-        {/* <input type="number" name="people" placeholder="No. of People" className="w-full border p-2 rounded" required onChange={handleChange} /> */}
-
-        {/* <div className="flex gap-4">
-          <input type="date" name="fromDate" className="w-1/2 border p-2 rounded" required onChange={handleChange} />
-          <input type="date" name="toDate" className="w-1/2 border p-2 rounded" required onChange={handleChange} />
-        </div> */}
-{/* <input type="number" name="amounts" placeholder="Amount" className="w-full border p-2 rounded" required onChange={handleChange} /> */}
-        <select name="paymentMethod" className="w-full border p-2 rounded" required onChange={handleInputChange}>
-          <option value="">-- Select Payment Method --</option>
-          <option value="Credit Card">Credit Card</option>
-          <option value="Debit Card">Debit Card</option>
-          <option value="UPI">UPI</option>
-          <option value="Cash on Arrival">Cash on Arrival</option>
-        </select>
-
-        {(formData.paymentMethod === "Credit Card" || formData.paymentMethod === "Debit Card") && (
-          <div className="space-y-2">
-            <CardElement className="border p-2 rounded" />
-          </div>
-        )}
-
-        {/* <input type="text" name="aadhar" placeholder="Aadhar Number" className="w-full border p-2 rounded" required onChange={handleChange} /> */}
-
-        <button type="submit" disabled={!stripe && (formData.paymentMethod === "Credit Card" || formData.paymentMethod === "Debit Card")} className="w-full bg-blue-600 text-white p-2 rounded hover:bg-blue-700">
-          Book Now
-        </button>
-         <button type="submit" onClick={()=>navigate("/flightbookinghistory")} className="w-full bg-blue-600 text-white p-2 rounded hover:bg-blue-700">
-          View History
-        </button>
-        </div>
-      )}
-     
+      </div>
     </div>
-      </form>
-    </div>
-
-    
-    </>
   );
-
 }
-export default FlightSeats;
