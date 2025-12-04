@@ -8,7 +8,7 @@ export default function FlightBookingHistory() {
 
   const loadHistory = async () => {
     const res = await fetch(
-      "http://localhost:5000/api/flightbooking/flighthistory"
+      "https://travel-companion-backend-vvy1.onrender.com/api/flightbooking/flighthistory"
     );
     const json = await res.json();
     setData(json);
@@ -21,7 +21,7 @@ export default function FlightBookingHistory() {
   const handleDelete = async (id) => {
     if (!window.confirm("Are you sure you want to delete this booking?")) return;
 
-    await axios.delete(`http://localhost:5000/api/flightbooking/delete/${id}`);
+    await axios.delete(`https://travel-companion-backend-vvy1.onrender.com/api/flightbooking/delete/${id}`);
     loadHistory();
   };
 
@@ -32,7 +32,7 @@ export default function FlightBookingHistory() {
 
   const saveEdit = async () => {
     await axios.put(
-      `http://localhost:5000/api/flightbooking/update/${editId}`,
+      `https://travel-companion-backend-vvy1.onrender.com/api/flightbooking/update/${editId}`,
       editForm
     );
     setEditId(null);

@@ -19,7 +19,7 @@ setFormData(prev=>({
   const handleSubmit= async(e)=>{
     e.preventDefault()
     try{
-        const res = await axios.post("http://localhost:5000/api/auth/login", formData)
+        const res = await axios.post("https://travel-companion-backend-vvy1.onrender.com/api/auth/login", formData)
         alert(res.data.msg)
     }catch(err){
         alert(err.response?.data?.msg || "Login failed")

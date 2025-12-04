@@ -165,7 +165,7 @@ function BookNow({ amount }) {
       formData.paymentMethod === "Credit Card" ||
       formData.paymentMethod === "Debit Card"
     ) {
-      fetch("http://localhost:5000/api/payments/create-payment-intent", {
+      fetch("https://travel-companion-backend-vvy1.onrender.com/api/payments/create-payment-intent", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ amount }),
@@ -219,7 +219,7 @@ function BookNow({ amount }) {
     }
 
     try {
-      const response = await fetch("http://localhost:5000/api/bookings/book", {
+      const response = await fetch("https://travel-companion-backend-vvy1.onrender.com/api/bookings/book", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

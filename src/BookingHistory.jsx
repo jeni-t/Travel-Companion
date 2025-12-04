@@ -7,7 +7,7 @@ function BookingHistory() {
   const [editData, setEditData] = useState({});
 
   useEffect(() => {
-    fetch("http://localhost:5000/api/bookings/history")
+    fetch("https://travel-companion-backend-vvy1.onrender.com/api/bookings/history")
       .then((res) => res.json())
       .then((data) => setBookingData(data));
   }, []);
@@ -29,7 +29,7 @@ function BookingHistory() {
 
   const handleSave = async (id) => {
     try {
-      const response = await fetch(`http://localhost:5000/api/bookings/${id}`, {
+      const response = await fetch(`https://travel-companion-backend-vvy1.onrender.com/api/bookings/${id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(editData),
@@ -51,7 +51,7 @@ function BookingHistory() {
 
   const handleDelete= async(id)=>{
     try{
-      const res = await fetch(`http://localhost:5000/api/bookings/${id}`,{
+      const res = await fetch(`https://travel-companion-backend-vvy1.onrender.com/api/bookings/${id}`,{
         method:"DELETE"
       })
       const result = await res.json()

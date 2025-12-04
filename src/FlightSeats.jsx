@@ -32,7 +32,7 @@ export default function FlightSeats() {
 
   /* ------------------- GET IATA CODE ------------------- */
   const getIata = async (city) => {
-    const res = await axios.get(`http://localhost:5000/api/iata?city=${city}`);
+    const res = await axios.get(`https://travel-companion-backend-vvy1.onrender.com/api/iata?city=${city}`);
     return res.data.iataCode;
   };
 
@@ -44,7 +44,7 @@ export default function FlightSeats() {
       const origin = await getIata(form.from);
       const dest = await getIata(form.to);
 
-      const res = await axios.get("http://localhost:5000/api/flights", {
+      const res = await axios.get("https://travel-companion-backend-vvy1.onrender.com/api/flights", {
         params: {
           origin,
           destination: dest,
@@ -71,7 +71,7 @@ export default function FlightSeats() {
       const segment = flight.itineraries[0].segments[0];
       const flightNumber = segment.carrierCode + segment.number;
 
-      const res = await axios.post("http://localhost:5000/api/seats", {
+      const res = await axios.post("https://travel-companion-backend-vvy1.onrender.com/api/seats", {
         flightNumber,
         departureDate: form.date,
         cabinClass: form.travelClass,
@@ -91,7 +91,7 @@ export default function FlightSeats() {
   /* ------------------- STRIPE PAYMENT ------------------- */
   const createPaymentIntent = async (amount) => {
     const res = await axios.post(
-      "http://localhost:5000/api/payments/create-payment-intent",
+      "https://travel-companion-backend-vvy1.onrender.com/api/payments/create-payment-intent",
       { amount }
     );
     setClientSecret(res.data.clientSecret);
@@ -133,7 +133,7 @@ export default function FlightSeats() {
     };
 
     await axios.post(
-      "http://localhost:5000/api/flightbooking/book",
+      "https://travel-companion-backend-vvy1.onrender.com/api/flightbooking/book",
       bookingData
     );
 

@@ -18,7 +18,7 @@ export default function Contact() {
     e.preventDefault();
 
     try {
-      const res = await axios.post("http://localhost:5000/api/contactpage", formData);
+      const res = await axios.post("https://travel-companion-backend-vvy1.onrender.com/api/contactpage", formData);
       alert("Message Sent Successfully!");
       console.log(res.data);
 
